@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เป็ดร่าเริง · Happy Duck — นมสดแท้ หวานละมุน</title>
+<meta name="description" content="เป็ดร่าเริง ร้านนมสดแท้ หวานละมุน บรรยากาศน่ารัก นั่งสบาย">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@300;400;500;600;700&family=Itim&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      fontFamily: { mali:['Mali','sans-serif'], itim:['Itim','cursive'], poppins:['Poppins','sans-serif'] },
+      colors: {
+        cream:'#FFF8F0', sky:'#BFE3F2', peach:'#FFD9C0',
+        mint:'#CDEFE3', milk:'#F6ECD9', cocoa:'#7A5C45', berry:'#F4A6B8'
+      }
+    }}
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family:'Mali',sans-serif; }
+  html[lang="en"] body { font-family:'Poppins',sans-serif; }
+  .reveal { opacity:0; transform: translateY(28px); transition: all .8s cubic-bezier(.2,.8,.2,1); }
+  .reveal.show { opacity:1; transform:none; }
+  .blob { filter: blur(40px); }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  .floaty { animation: float 5s ease-in-out infinite; }
+  ::-webkit-scrollbar{width:10px} ::-webkit-scrollbar-thumb{background:#FFD9C0;border-radius:9px}
+</style>
+</head>
+<body class="bg-cream text-cocoa overflow-x-hidden">
+
+<!-- ===== NAVBAR ===== -->
+<nav class="fixed top-0 inset-x-0 z-40 bg-cream/80 backdrop-blur-md border-b border-peach/40">
+  <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+    <a href="#hero" class="flex items-center gap-2">
+      <img src="assets/duck.jpg" alt="โลโก้เป็ดร่าเริง" class="w-10 h-10 rounded-full object-cover ring-2 ring-peach">
+      <span class="font-itim text-xl text-cocoa" data-th="เป็ดร่าเริง" data-en="Happy Duck">เป็ดร่าเริง</span>
+    </a>
+    <div class="hidden md:flex items-center gap-7 text-sm font-medium">
+      <a href="#about" class="hover:text-berry transition" data-th="เกี่ยวกับร้าน" data-en="About">เกี่ยวกับร้าน</a>
+      <a href="#menu" class="hover:text-berry transition" data-th="เมนู" data-en="Menu">เมนู</a>
+      <a href="#gallery" class="hover:text-berry transition" data-th="บรรยากาศ" data-en="Gallery">บรรยากาศ</a>
+      <a href="#reviews" class="hover:text-berry transition" data-th="รีวิว" data-en="Reviews">รีวิว</a>
+      <a href="#contact" class="hover:text-berry transition" data-th="ติดต่อ" data-en="Contact">ติดต่อ</a>
+    </div>
+    <div class="flex items-center gap-2">
+      <!-- ปุ่มสลับภาษา -->
+      <button id="langBtn" class="flex items-center gap-1 bg-white border border-peach hover:bg-peach text-cocoa px-3 py-1.5 rounded-full shadow-sm transition text-sm font-medium">
+        🌐 <span id="langLabel">EN</span>
+      </button>
+      <!-- แก้ลิงก์ทักแชทที่นี่ (LINE/Facebook) -->
+      <a href="#" class="hidden sm:inline-flex items-center gap-1 bg-berry hover:bg-pink-400 text-white px-4 py-2 rounded-full shadow-md hover:shadow-lg transition text-sm"
+         data-th="💬 สั่งซื้อ / ทักแชท" data-en="💬 Order / Chat">💬 สั่งซื้อ / ทักแชท</a>
+      <button id="burger" class="md:hidden text-2xl">☰</button>
+    </div>
+  </div>
+  <div id="mobileMenu" class="md:hidden hidden bg-cream/95 backdrop-blur border-t border-peach/40 px-5 py-3 flex-col gap-3 text-sm">
+    <a href="#about" class="block py-1" data-th="เกี่ยวกับร้าน" data-en="About">เกี่ยวกับร้าน</a>
+    <a href="#menu" class="block py-1" data-th="เมนู" data-en="Menu">เมนู</a>
+    <a href="#gallery" class="block py-1" data-th="บรรยากาศ" data-en="Gallery">บรรยากาศ</a>
+    <a href="#reviews" class="block py-1" data-th="รีวิว" data-en="Reviews">รีวิว</a>
+    <a href="#contact" class="block py-1" data-th="ติดต่อ" data-en="Contact">ติดต่อ</a>
+    <a href="#" class="block py-2 mt-1 text-center bg-berry text-white rounded-full" data-th="💬 สั่งซื้อ / ทักแชท" data-en="💬 Order / Chat">💬 สั่งซื้อ / ทักแชท</a>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header id="hero" class="relative pt-28 pb-20 md:pt-36 md:pb-28 overflow-hidden">
+  <div class="absolute -top-10 -left-10 w-72 h-72 bg-sky blob rounded-full opacity-60"></div>
+  <div class="absolute top-20 -right-10 w-72 h-72 bg-peach blob rounded-full opacity-60"></div>
+  <div class="absolute bottom-0 left-1/3 w-64 h-64 bg-mint blob rounded-full opacity-50"></div>
+  <div class="relative max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-10 items-center">
+    <div class="reveal text-center md:text-left">
+      <span class="inline-block bg-white/70 text-berry px-4 py-1 rounded-full text-sm shadow-sm mb-4"
+            data-th="🥛 นมสดแท้ ทำสดทุกวัน" data-en="🥛 Fresh milk, made daily">🥛 นมสดแท้ ทำสดทุกวัน</span>
+      <h1 class="font-itim text-5xl md:text-6xl leading-tight text-cocoa" data-th="เป็ดร่าเริง" data-en="Happy Duck">เป็ดร่าเริง</h1>
+      <p class="text-berry text-2xl font-itim mb-3" data-th="Happy Duck" data-en="เป็ดร่าเริง">Happy Duck</p>
+      <p class="text-lg text-cocoa/80 mb-7"
+         data-th="นมสดแท้ หวานละมุน ทุกแก้วทำใหม่<br>ในบรรยากาศน่ารัก นั่งสบาย ☁️"
+         data-en="Real fresh milk, gently sweet, made to order<br>in a cozy, lovely atmosphere ☁️">นมสดแท้ หวานละมุน ทุกแก้วทำใหม่<br>ในบรรยากาศน่ารัก นั่งสบาย ☁️</p>
+      <div class="flex flex-wrap gap-3 justify-center md:justify-start">
+        <a href="#menu" class="bg-berry hover:bg-pink-400 text-white px-7 py-3 rounded-full shadow-lg hover:-translate-y-0.5 transition font-medium"
+           data-th="🍮 ดูเมนู" data-en="🍮 View Menu">🍮 ดูเมนู</a>
+        <!-- แก้ลิงก์สั่งซื้อที่นี่ -->
+        <a href="#" class="bg-white hover:bg-peach text-cocoa px-7 py-3 rounded-full shadow-lg hover:-translate-y-0.5 transition font-medium border border-peach"
+           data-th="🛵 สั่งซื้อเลย" data-en="🛵 Order Now">🛵 สั่งซื้อเลย</a>
+      </div>
+    </div>
+    <div class="reveal flex justify-center">
+      <div class="relative floaty">
+        <div class="absolute inset-0 -m-6 bg-gradient-to-br from-sky to-peach rounded-full opacity-70 blur-xl"></div>
+        <div class="relative w-72 h-72 md:w-80 md:h-80 rounded-full bg-white shadow-2xl ring-8 ring-white flex items-center justify-center overflow-hidden">
+          <img src="assets/duck.jpg" alt="โลโก้เป็ดร่าเริง" class="w-full h-full object-contain p-6">
+        </div>
+        <span class="absolute -top-3 -right-2 bg-berry text-white text-sm px-4 py-1.5 rounded-full shadow-lg rotate-6"
+              data-th="นมสดแท้ 🥛" data-en="Fresh milk 🥛">นมสดแท้ 🥛</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== ABOUT ===== -->
+<section id="about" class="py-20 bg-white/60">
+  <div class="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-12 items-center">
+    <div class="reveal grid grid-cols-2 gap-4">
+      <img src="assets/gallery/4.jpg" class="rounded-3xl shadow-lg h-56 w-full object-cover mt-6" alt="ในร้าน">
+      <img src="assets/gallery/5.jpg" class="rounded-3xl shadow-lg h-56 w-full object-cover" alt="ในร้าน">
+    </div>
+    <div class="reveal">
+      <p class="text-berry font-medium mb-1" data-th="About Us · เกี่ยวกับเรา" data-en="About Us">About Us · เกี่ยวกับเรา</p>
+      <h2 class="font-itim text-4xl mb-4" data-th="ความสุขสดใสในทุกแก้ว" data-en="Joy in every glass">ความสุขสดใสในทุกแก้ว</h2>
+      <p class="text-cocoa/80 mb-6"
+         data-th="&quot;เป็ดร่าเริง&quot; เกิดจากความตั้งใจอยากส่งต่อความสุขง่าย ๆ ผ่านนมสดคุณภาพ คัดวัตถุดิบอย่างดี ทำสดใหม่ทุกแก้ว หวานกำลังดี พร้อมมุมนั่งชิลน่ารัก ๆ ให้คุณแวะมาเติมความสดชื่นได้ทุกวัน"
+         data-en="&quot;Happy Duck&quot; was born from a simple wish — to share happiness through quality fresh milk. We pick the finest ingredients, make every glass fresh with just the right sweetness, in a cozy, lovely corner you can drop by any day.">"เป็ดร่าเริง" เกิดจากความตั้งใจอยากส่งต่อความสุขง่าย ๆ ผ่านนมสดคุณภาพ คัดวัตถุดิบอย่างดี ทำสดใหม่ทุกแก้ว หวานกำลังดี พร้อมมุมนั่งชิลน่ารัก ๆ ให้คุณแวะมาเติมความสดชื่นได้ทุกวัน</p>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="bg-sky/40 rounded-2xl p-4 text-center"><div class="text-3xl mb-1">🥛</div><p class="font-medium text-sm" data-th="นมสดแท้ 100%" data-en="100% Fresh Milk">นมสดแท้ 100%</p></div>
+        <div class="bg-peach/50 rounded-2xl p-4 text-center"><div class="text-3xl mb-1">🍯</div><p class="font-medium text-sm" data-th="หวานน้อย ทำสด" data-en="Less Sweet, Fresh">หวานน้อย ทำสด</p></div>
+        <div class="bg-mint/60 rounded-2xl p-4 text-center"><div class="text-3xl mb-1">☕</div><p class="font-medium text-sm" data-th="บรรยากาศนั่งสบาย" data-en="Cozy Atmosphere">บรรยากาศนั่งสบาย</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MENU ===== -->
+<section id="menu" class="py-20">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center mb-12 reveal">
+      <p class="text-berry font-medium" data-th="Our Menu · เมนูของเรา" data-en="Our Menu">Our Menu · เมนูของเรา</p>
+      <h2 class="font-itim text-4xl" data-th="เมนูเด่น ห้ามพลาด" data-en="Must-try Favorites">เมนูเด่น ห้ามพลาด</h2>
+      <p class="text-cocoa/70 mt-2" data-th="* ราคาเป็นตัวอย่าง แก้ไขได้ในโค้ด" data-en="* Sample prices — editable in code">* ราคาเป็นตัวอย่าง แก้ไขได้ในโค้ด</p>
+    </div>
+    <div id="menuGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <div class="text-center mt-10 reveal">
+      <!-- แก้ลิงก์สั่งซื้อที่นี่ -->
+      <a href="#" class="inline-block bg-berry hover:bg-pink-400 text-white px-8 py-3 rounded-full shadow-lg hover:-translate-y-0.5 transition"
+         data-th="🛒 สั่งซื้อ / ดูเมนูทั้งหมด" data-en="🛒 Order / Full Menu">🛒 สั่งซื้อ / ดูเมนูทั้งหมด</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GALLERY ===== -->
+<section id="gallery" class="py-20 bg-white/60">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center mb-12 reveal">
+      <p class="text-berry font-medium" data-th="Gallery · บรรยากาศร้าน" data-en="Gallery">Gallery · บรรยากาศร้าน</p>
+      <h2 class="font-itim text-4xl" data-th="มุมน่ารัก รอคุณอยู่" data-en="Lovely corners await">มุมน่ารัก รอคุณอยู่</h2>
+    </div>
+    <div id="galleryGrid" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+  </div>
+</section>
+
+<!-- ===== REVIEWS ===== -->
+<section id="reviews" class="py-20">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="text-center mb-12 reveal">
+      <p class="text-berry font-medium" data-th="Reviews · เสียงจากลูกค้า" data-en="Reviews">Reviews · เสียงจากลูกค้า</p>
+      <h2 class="font-itim text-4xl" data-th="ลูกค้าพูดถึงเรา" data-en="What customers say">ลูกค้าพูดถึงเรา</h2>
+    </div>
+    <div id="reviewGrid" class="grid md:grid-cols-3 gap-6"></div>
+  </div>
+</section>
+
+<!-- ===== CONTACT / LOCATION ===== -->
+<section id="contact" class="py-20 bg-white/60">
+  <div class="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-10">
+    <div class="reveal">
+      <p class="text-berry font-medium" data-th="Contact · ที่ตั้ง & ติดต่อ" data-en="Contact & Location">Contact · ที่ตั้ง & ติดต่อ</p>
+      <h2 class="font-itim text-4xl mb-6" data-th="แวะมาหาเราได้เลย" data-en="Come visit us">แวะมาหาเราได้เลย</h2>
+      <ul class="space-y-4 text-cocoa/85">
+        <li class="flex gap-3"><span class="text-2xl">📍</span><span data-th="<b>ที่อยู่:</b> สวรรค์ชั้นดาวดึงส์" data-en="<b>Address:</b> สวรรค์ชั้นดาวดึงส์"><b>ที่อยู่:</b> สวรรค์ชั้นดาวดึงส์</span></li>
+        <li class="flex gap-3"><span class="text-2xl">🕒</span><span data-th="<b>เวลาเปิด:</b> ทุกวัน 09:00 – 20:00 น." data-en="<b>Open:</b> Daily 09:00 – 20:00"><b>เวลาเปิด:</b> ทุกวัน 09:00 – 20:00 น.</span></li>
+        <li class="flex gap-3"><span class="text-2xl">📞</span><span data-th="<b>โทร:</b> <a href='tel:0887776666' class='hover:text-berry'>088-777-6666</a>" data-en="<b>Tel:</b> <a href='tel:0887776666' class='hover:text-berry'>088-777-6666</a>"><b>โทร:</b> <a href='tel:0887776666' class='hover:text-berry'>088-777-6666</a></span></li>
+      </ul>
+      <!-- แก้ลิงก์นำทาง Google Maps ที่นี่ -->
+      <a href="https://www.google.com/maps/search/?api=1&query=เป็ดร่าเริง" target="_blank"
+         class="inline-flex items-center gap-2 mt-7 bg-berry hover:bg-pink-400 text-white px-7 py-3 rounded-full shadow-lg hover:-translate-y-0.5 transition"
+         data-th="🧭 นำทางมาที่ร้าน" data-en="🧭 Get Directions">🧭 นำทางมาที่ร้าน</a>
+    </div>
+    <div class="reveal rounded-3xl overflow-hidden shadow-xl h-80 md:h-auto">
+      <!-- แก้พิกัดแผนที่จริงได้ที่ src ของ iframe -->
+      <iframe class="w-full h-full min-h-[320px] border-0"
+        src="https://maps.google.com/maps?q=%E0%B9%80%E0%B8%9B%E0%B9%87%E0%B8%94%E0%B8%A3%E0%B9%88%E0%B8%B2%E0%B9%80%E0%B8%A3%E0%B8%B4%E0%B8%87&t=&z=13&ie=UTF8&iwloc=&output=embed"
+        loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="bg-cocoa text-cream py-12">
+  <div class="max-w-6xl mx-auto px-5 text-center">
+    <img src="assets/duck.jpg" alt="โลโก้เป็ดร่าเริง" class="w-16 h-16 rounded-full mx-auto ring-2 ring-peach mb-3 object-cover">
+    <p class="font-itim text-2xl" data-th="เป็ดร่าเริง · Happy Duck" data-en="Happy Duck · เป็ดร่าเริง">เป็ดร่าเริง · Happy Duck</p>
+    <p class="text-cream/70 text-sm mt-1 mb-5" data-th="นมสดแท้ หวานละมุน ทุกวัน 🥛" data-en="Real fresh milk, gently sweet, every day 🥛">นมสดแท้ หวานละมุน ทุกวัน 🥛</p>
+    <div class="flex justify-center gap-4 mb-6">
+      <!-- แก้ลิงก์โซเชียลจริงที่นี่ -->
+      <a href="#" class="w-11 h-11 rounded-full bg-cream/15 hover:bg-berry flex items-center justify-center transition text-lg">📘</a>
+      <a href="#" class="w-11 h-11 rounded-full bg-cream/15 hover:bg-berry flex items-center justify-center transition text-lg">📷</a>
+      <a href="#" class="w-11 h-11 rounded-full bg-cream/15 hover:bg-berry flex items-center justify-center transition text-lg">🎵</a>
+      <a href="#" class="w-11 h-11 rounded-full bg-cream/15 hover:bg-berry flex items-center justify-center transition text-lg">💬</a>
+    </div>
+    <p class="text-cream/50 text-xs">© 2026 <span data-th="เป็ดร่าเริง" data-en="Happy Duck">เป็ดร่าเริง</span>. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ===== LIGHTBOX ===== -->
+<div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" onclick="this.classList.add('hidden');this.classList.remove('flex')">
+  <img id="lightboxImg" class="max-h-[90vh] max-w-full rounded-2xl shadow-2xl" alt="">
+</div>
+
+<script>
+let LANG = localStorage.getItem('lang') || 'th';
+
+// ---- ข้อมูลเมนู (มี 2 ภาษา / แก้ราคาได้ที่นี่) ----
+const MENU = [
+  {img:'assets/menu/1.jpg', th:'เซตขนมปังปิ้ง + นมสด', en:'Toast & Fresh Milk Set', price:'59'},
+  {img:'assets/menu/2.jpg', th:'บิงซูน้ำแข็งไส', en:'Bingsu Shaved Ice', price:'69'},
+  {img:'assets/menu/3.jpg', th:'เฟรนช์ฟราย', en:'French Fries', price:'45'},
+  {img:'assets/menu/4.jpg', th:'นมสดสตรอว์เบอร์รี', en:'Strawberry Fresh Milk', price:'45'},
+  {img:'assets/menu/5.jpg', th:'ขนมปังปิ้งโกโก้', en:'Cocoa Toast', price:'39'},
+  {img:'assets/menu/6.jpg', th:'ขนมปังปิ้งเนยช็อกโกแลต', en:'Chocolate Butter Toast', price:'39'},
+  {img:'assets/menu/7.jpg', th:'นักเก็ตไก่ & เกี๊ยวทอด', en:'Chicken Nuggets & Fried Wontons', price:'49'},
+];
+
+// ---- แกลเลอรีบรรยากาศ ----
+const GALLERY = [
+  'assets/gallery/1.jpg',
+  'assets/gallery/2.jpg',
+  'assets/gallery/3.jpg',
+  'assets/gallery/4.jpg',
+  'assets/gallery/5.jpg',
+];
+
+// ---- รีวิว (มี 2 ภาษา) ----
+const REVIEWS = [
+  {name_th:'คุณมายด์', name_en:'Mind', th:'นมสดหวานกำลังดี หอมมาก ร้านน่ารักนั่งชิลได้นาน 🥰', en:'Perfectly sweet and fragrant. Such a cute place to chill 🥰', stars:5},
+  {name_th:'คุณเจมส์', name_en:'James', th:'โกโก้นมสดเข้มข้นสุด ๆ ราคาน่ารัก จะกลับมาอีกแน่นอน!', en:'Super rich cocoa milk at a lovely price. Coming back for sure!', stars:5},
+  {name_th:'คุณฟ้า', name_en:'Fah', th:'บรรยากาศดีถ่ายรูปสวยทุกมุม พนักงานน่ารักมากค่ะ', en:'Great vibe, every corner is photogenic, and the staff are so sweet.', stars:5},
+];
+
+function renderMenu(){
+  document.getElementById('menuGrid').innerHTML = MENU.map(m=>`
+    <div class="reveal group bg-white rounded-3xl shadow-md hover:shadow-xl transition overflow-hidden">
+      <div class="overflow-hidden">
+        <img src="${m.img}" alt="${m[LANG]}" class="h-56 w-full object-cover group-hover:scale-105 transition duration-500 cursor-pointer" onclick="openLightbox('${m.img}')">
+      </div>
+      <div class="p-4 flex items-center justify-between">
+        <h3 class="font-medium">${m[LANG]}</h3>
+        <span class="bg-peach text-cocoa font-semibold px-3 py-1 rounded-full text-sm whitespace-nowrap">฿${m.price}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderGallery(){
+  const cap = LANG==='th' ? 'บรรยากาศร้าน' : 'Shop atmosphere';
+  document.getElementById('galleryGrid').innerHTML = GALLERY.map((g,i)=>`
+    <img src="${g}" alt="${cap} ${i+1}" loading="lazy"
+      class="reveal rounded-2xl shadow-md object-cover w-full h-44 md:h-56 cursor-pointer hover:opacity-90 transition ${i===0?'col-span-2 row-span-2 h-full md:h-[29rem]':''}"
+      onclick="openLightbox('${g}')">`).join('');
+}
+
+function renderReviews(){
+  document.getElementById('reviewGrid').innerHTML = REVIEWS.map(r=>{
+    const name = LANG==='th'? r.name_th : r.name_en;
+    return `
+    <div class="reveal bg-white rounded-3xl shadow-md p-6">
+      <div class="text-berry mb-2">${'★'.repeat(r.stars)}</div>
+      <p class="text-cocoa/80 mb-4">"${r[LANG]}"</p>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-peach flex items-center justify-center font-itim">${name.slice(-2)}</div>
+        <span class="font-medium">${name}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ---- สลับภาษา ----
+function applyLang(lang){
+  LANG = lang;
+  localStorage.setItem('lang', lang);
+  document.documentElement.lang = lang;
+  // ข้อความ static (data-th / data-en) — ใช้ innerHTML รองรับ <br> และ <b>
+  document.querySelectorAll('[data-th]').forEach(el=>{
+    el.innerHTML = el.getAttribute('data-'+lang);
+  });
+  // ปุ่มแสดงภาษาที่จะสลับไป
+  document.getElementById('langLabel').textContent = lang==='th' ? 'EN' : 'ไทย';
+  // เนื้อหา dynamic
+  renderMenu(); renderGallery(); renderReviews();
+  // เปิด animation ใหม่ให้ส่วนที่เพิ่ง render
+  observeReveal();
+}
+
+// ---- Lightbox ----
+function openLightbox(src){
+  const lb=document.getElementById('lightbox');
+  document.getElementById('lightboxImg').src=src;
+  lb.classList.remove('hidden'); lb.classList.add('flex');
+}
+
+// ---- Mobile menu ----
+const burger=document.getElementById('burger'), mm=document.getElementById('mobileMenu');
+burger.addEventListener('click',()=>{ mm.classList.toggle('hidden'); mm.classList.toggle('flex'); });
+mm.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mm.classList.add('hidden');mm.classList.remove('flex');}));
+
+// ---- ปุ่มเปลี่ยนภาษา ----
+document.getElementById('langBtn').addEventListener('click',()=> applyLang(LANG==='th'?'en':'th'));
+
+// ---- Scroll reveal ----
+let io;
+function observeReveal(){
+  if(!io) io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target);}}),{threshold:.12});
+  document.querySelectorAll('.reveal:not(.show)').forEach(el=>io.observe(el));
+}
+
+// ---- เริ่มต้น ----
+applyLang(LANG);
+</script>
+</body>
+</html>

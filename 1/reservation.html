@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>จองโต๊ะ · Brew Haus Coffee</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { kanit:['Kanit','sans-serif'] },
+    colors: { ink:'#0b1020', panel:'#141a2e', line:'#232b45', brew:'#c08552' }
+  }}}
+</script>
+<style>
+  body { font-family:'Kanit',sans-serif; background:#0b1020; }
+  .mesh { background:
+      radial-gradient(60rem 40rem at 10% -10%, rgba(192,133,82,.25), transparent 60%),
+      radial-gradient(50rem 40rem at 100% 0%, rgba(236,153,72,.18), transparent 55%),
+      radial-gradient(50rem 50rem at 50% 120%, rgba(99,102,241,.16), transparent 55%); }
+  .glass { background: rgba(20,26,46,.7); backdrop-filter: blur(14px); border:1px solid rgba(255,255,255,.07); }
+  .fade { animation: fade .6s ease both; }
+  @keyframes fade { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+  ::-webkit-scrollbar{height:8px;width:8px}
+  ::-webkit-scrollbar-thumb{background:#384269;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+  select,input{ color-scheme: dark; }
+  .table-pick{ transition:all .15s ease; }
+  .table-pick:disabled{ opacity:.35; cursor:not-allowed; }
+  .table-pick.sel{ outline:2px solid #c08552; outline-offset:2px; background:rgba(192,133,82,.18); }
+  .toast{ animation: pop .3s ease both; }
+  @keyframes pop{ from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+</style>
+</head>
+<body class="mesh min-h-screen text-slate-200">
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+
+  <!-- Header -->
+  <header class="glass rounded-2xl p-5 sm:p-6 mb-6 fade">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-brew to-amber-500 grid place-items-center text-2xl shadow-lg">☕</div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-semibold text-white leading-tight">จองโต๊ะ <span class="text-brew">Brew Haus Coffee</span></h1>
+          <p class="text-slate-400 text-xs sm:text-sm">เลือกวัน เวลา จำนวนคน และโต๊ะที่ต้องการได้เลย</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap gap-2">
+        <button id="tabBook" class="px-4 py-2 rounded-xl bg-brew hover:bg-amber-500 text-white text-sm font-medium shadow-lg transition">จองโต๊ะ</button>
+        <button id="tabMine" class="px-4 py-2 rounded-xl bg-panel border border-line hover:border-brew text-slate-300 text-sm font-medium transition">การจองของฉัน</button>
+        <button id="tabAdmin" class="px-4 py-2 rounded-xl bg-panel border border-line hover:border-brew text-slate-300 text-sm font-medium transition">รายการจอง (Admin)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ BOOKING VIEW ============ -->
+  <section id="viewBook" class="fade">
+    <form id="bookForm" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- Left: details -->
+      <div class="lg:col-span-2 glass rounded-2xl p-5 sm:p-6 space-y-5">
+        <h2 class="font-medium text-white">รายละเอียดการจอง</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs text-slate-400 ml-1">ชื่อผู้จอง *</label>
+            <input name="name" required placeholder="ชื่อ-นามสกุล"
+              class="w-full mt-1 px-3 py-2.5 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-brew outline-none">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 ml-1">เบอร์โทร *</label>
+            <input name="phone" required type="tel" inputmode="tel" pattern="[0-9\- ]{8,15}" placeholder="08X-XXX-XXXX"
+              class="w-full mt-1 px-3 py-2.5 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-brew outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 ml-1">อีเมล (ถ้าต้องการรับอีเมลยืนยัน)</label>
+          <input name="email" type="email" placeholder="you@example.com"
+            class="w-full mt-1 px-3 py-2.5 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-brew outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="text-xs text-slate-400 ml-1">วันที่ *</label>
+            <input name="date" id="fDate" required type="date"
+              class="w-full mt-1 px-3 py-2.5 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-brew outline-none">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 ml-1">เวลา *</label>
+            <select name="time" id="fTime" required
+              class="w-full mt-1 px-3 py-2.5 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-brew outline-none"></select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 ml-1">จำนวนคน *</label>
+            <select name="guests" id="fGuests" required
+              class="w-full mt-1 px-3 py-2.5 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-brew outline-none"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 ml-1">หมายเหตุ (ถ้ามี)</label>
+          <textarea name="note" rows="2" placeholder="เช่น ขอที่นั่งริมหน้าต่าง, มีเค้กวันเกิด..."
+            class="w-full mt-1 px-3 py-2.5 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-brew outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Tables -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs text-slate-400 ml-1">เลือกโต๊ะ *</label>
+            <span class="text-[11px] text-slate-500">เทา = ถูกจองแล้วในช่วงเวลานี้</span>
+          </div>
+          <div id="tableGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <input type="hidden" name="table" id="fTable" required>
+        </div>
+      </div>
+
+      <!-- Right: summary -->
+      <aside class="glass rounded-2xl p-5 sm:p-6 h-fit lg:sticky lg:top-6">
+        <h2 class="font-medium text-white mb-4">สรุปการจอง</h2>
+        <dl class="space-y-2.5 text-sm">
+          <div class="flex justify-between"><dt class="text-slate-400">ผู้จอง</dt><dd id="sName" class="text-white">-</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">วันที่</dt><dd id="sDate" class="text-white">-</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">เวลา</dt><dd id="sTime" class="text-white">-</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">จำนวนคน</dt><dd id="sGuests" class="text-white">-</dd></div>
+          <div class="flex justify-between"><dt class="text-slate-400">โต๊ะ</dt><dd id="sTable" class="text-white">-</dd></div>
+        </dl>
+        <button type="submit"
+          class="w-full mt-5 px-4 py-3 rounded-xl bg-brew hover:bg-amber-500 text-white font-medium shadow-lg transition">
+          ยืนยันการจอง
+        </button>
+        <p class="text-[11px] text-slate-500 mt-3 text-center">ข้อมูลถูกบันทึกไว้ในเบราว์เซอร์เครื่องนี้</p>
+      </aside>
+    </form>
+  </section>
+
+  <!-- ============ MY BOOKINGS VIEW ============ -->
+  <section id="viewMine" class="hidden fade">
+    <div class="glass rounded-2xl p-5 sm:p-6 max-w-2xl mx-auto">
+      <h2 class="font-medium text-white mb-1">การจองของฉัน</h2>
+      <p class="text-xs text-slate-400 mb-4">กรอกเบอร์โทรที่ใช้จอง เพื่อดูหรือยกเลิกการจองของคุณ</p>
+      <form id="mineForm" class="flex gap-2 mb-5">
+        <input name="phone" required type="tel" inputmode="tel" placeholder="เบอร์โทรที่ใช้จอง"
+          class="flex-1 px-3 py-2.5 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-brew outline-none">
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-brew hover:bg-amber-500 text-white text-sm font-medium shadow-lg transition">ค้นหา</button>
+      </form>
+      <div id="mineResults" class="space-y-3"></div>
+      <p id="mineEmpty" class="text-center text-slate-500 py-8 hidden">ไม่พบการจองสำหรับเบอร์นี้</p>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN VIEW ============ -->
+  <section id="viewAdmin" class="hidden fade">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5" id="adminKpis"></div>
+
+    <div class="glass rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <h2 class="font-medium text-white">รายการจองทั้งหมด</h2>
+        <div class="flex gap-2">
+          <input id="adminSearch" placeholder="ค้นหาชื่อ/เบอร์/โต๊ะ..."
+            class="px-3 py-2 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-brew outline-none">
+          <button id="exportBtn" class="px-3 py-2 rounded-lg bg-panel border border-line hover:border-brew text-sm transition">⬇ CSV</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm whitespace-nowrap">
+          <thead>
+            <tr class="text-left text-slate-400 border-b border-line">
+              <th class="px-3 py-2.5 font-medium">วันที่</th>
+              <th class="px-3 py-2.5 font-medium">เวลา</th>
+              <th class="px-3 py-2.5 font-medium">ผู้จอง</th>
+              <th class="px-3 py-2.5 font-medium">เบอร์</th>
+              <th class="px-3 py-2.5 font-medium text-center">คน</th>
+              <th class="px-3 py-2.5 font-medium">โต๊ะ</th>
+              <th class="px-3 py-2.5 font-medium">หมายเหตุ</th>
+              <th class="px-3 py-2.5 font-medium text-right">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="adminRows"></tbody>
+        </table>
+      </div>
+      <p id="adminEmpty" class="text-center text-slate-500 py-10 hidden">ยังไม่มีรายการจอง</p>
+    </div>
+
+    <!-- QR for customers -->
+    <div class="glass rounded-2xl p-5 sm:p-6 mt-5">
+      <h2 class="font-medium text-white mb-1">QR Code สำหรับลูกค้า</h2>
+      <p class="text-xs text-slate-400 mb-4">พิมพ์ติดหน้าร้าน/บนโต๊ะ ให้ลูกค้าสแกนเข้าหน้าจองได้ทันที</p>
+      <div class="flex flex-col sm:flex-row gap-5 items-start">
+        <div id="qrBox" class="bg-white p-3 rounded-xl shrink-0 grid place-items-center" style="min-width:120px;min-height:120px"></div>
+        <div class="flex-1 w-full space-y-3">
+          <div>
+            <label class="text-xs text-slate-400 ml-1">ลิงก์หน้าจอง (URL)</label>
+            <input id="qrUrl" placeholder="https://..."
+              class="w-full mt-1 px-3 py-2.5 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-brew outline-none">
+            <p class="text-[11px] text-slate-500 mt-1">ค่าเริ่มต้นคือที่อยู่หน้านี้ ถ้าโฮสต์ที่อื่นให้แก้เป็น URL จริงที่ลูกค้าจะเข้า</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="qrGen" type="button" class="px-4 py-2 rounded-lg bg-brew hover:bg-amber-500 text-white text-sm font-medium transition">สร้าง QR</button>
+            <button id="qrDownload" type="button" class="px-4 py-2 rounded-lg bg-panel border border-line hover:border-brew text-sm transition">⬇ ดาวน์โหลด PNG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+  <div class="toast glass rounded-xl px-5 py-3 text-sm text-white shadow-2xl flex items-center gap-2">
+    <span id="toastMsg"></span>
+  </div>
+</div>
+
+<script>
+const KEY = 'brewhaus_bookings';
+// ====== Google Sheets sync ======
+// วาง URL ของ Web App ที่ deploy จาก Google Apps Script ตรงนี้ (ดูวิธีในไฟล์ google-apps-script.gs)
+// ถ้าเว้นว่างไว้ ระบบจะทำงานแบบเก็บในเครื่อง (localStorage) เหมือนเดิม
+const SHEET_API = 'https://script.google.com/macros/s/AKfycbwz5u2z7oYn-CYTkF9KPGiGPSVePEjKU2aAtNWPXx3-m7r1cgL8hMcxsEKV8V3OrTzF/exec';
+// รหัสลับ ต้องตรงกับ TOKEN ในไฟล์ google-apps-script.gs
+const SHEET_TOKEN = 'bh_M2CATayLiEbMLtDJ4L5UWpOL';
+
+const sheetOn = () => !!SHEET_API;
+async function apiPost(body){
+  // ใช้ text/plain เพื่อเลี่ยง CORS preflight ของ Apps Script + แนบรหัสลับไปกับ body
+  const r = await fetch(SHEET_API, {
+    method:'POST', redirect:'follow',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(Object.assign({ token: SHEET_TOKEN }, body))
+  });
+  return r.json();
+}
+async function syncFromSheet(){
+  if(!sheetOn()) return;
+  try{
+    const res = await apiPost({ action:'list' });
+    if(res && res.ok && Array.isArray(res.data)){
+      save(res.data);
+      if(!$('#viewAdmin').classList.contains('hidden')) renderAdmin();
+      renderTables();
+    }
+  }catch(e){ console.warn('sync failed', e); }
+}
+
+// 8 โต๊ะ พร้อมความจุ
+const TABLES = [
+  { id:'T1', label:'โต๊ะ 1', zone:'ริมหน้าต่าง', cap:2 },
+  { id:'T2', label:'โต๊ะ 2', zone:'ริมหน้าต่าง', cap:2 },
+  { id:'T3', label:'โต๊ะ 3', zone:'ในร้าน',     cap:4 },
+  { id:'T4', label:'โต๊ะ 4', zone:'ในร้าน',     cap:4 },
+  { id:'T5', label:'โต๊ะ 5', zone:'ในร้าน',     cap:6 },
+  { id:'T6', label:'โต๊ะ 6', zone:'นอกร้าน',    cap:4 },
+  { id:'T7', label:'โต๊ะ 7', zone:'นอกร้าน',    cap:6 },
+  { id:'T8', label:'โต๊ะ 8', zone:'โซน VIP',     cap:8 },
+];
+const TIMES = ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
+
+const $ = s => document.querySelector(s);
+const load = () => JSON.parse(localStorage.getItem(KEY) || '[]');
+const save = d => localStorage.setItem(KEY, JSON.stringify(d));
+const fmtDate = s => s ? new Date(s+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}) : '-';
+
+function toast(msg){
+  $('#toastMsg').textContent = msg;
+  const t = $('#toast'); t.classList.remove('hidden');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.add('hidden'), 2600);
+}
+
+/* ---------- init form ---------- */
+function init(){
+  // วันที่ขั้นต่ำ = วันนี้
+  const today = new Date().toISOString().slice(0,10);
+  $('#fDate').min = today; $('#fDate').value = today;
+  // เวลา
+  $('#fTime').innerHTML = '<option value="" disabled selected>เลือกเวลา</option>' +
+    TIMES.map(t=>`<option value="${t}">${t} น.</option>`).join('');
+  // จำนวนคน
+  $('#fGuests').innerHTML = '<option value="" disabled selected>เลือก</option>' +
+    Array.from({length:8},(_,i)=>`<option value="${i+1}">${i+1} คน</option>`).join('');
+  renderTables();
+}
+
+/* ---------- tables ---------- */
+function bookedTables(date, time){
+  return new Set(load().filter(b=>b.date===date && b.time===time).map(b=>b.table));
+}
+function renderTables(){
+  const date=$('#fDate').value, time=$('#fTime').value;
+  const guests=parseInt($('#fGuests').value||'0');
+  const booked = (date&&time) ? bookedTables(date,time) : new Set();
+  const grid=$('#tableGrid'); grid.innerHTML='';
+  TABLES.forEach(t=>{
+    const isBooked = booked.has(t.id);
+    const tooSmall = guests>0 && guests>t.cap;
+    const disabled = isBooked || tooSmall || !time;
+    const b=document.createElement('button');
+    b.type='button'; b.className='table-pick text-left p-3 rounded-xl bg-panel border border-line hover:border-brew';
+    b.disabled=disabled;
+    b.dataset.id=t.id;
+    b.innerHTML=`<div class="font-medium text-white text-sm">${t.label}</div>
+      <div class="text-[11px] text-slate-400">${t.zone}</div>
+      <div class="text-[11px] mt-1 ${tooSmall?'text-rose-400':'text-slate-500'}">${t.cap} ที่นั่ง${isBooked?' · จองแล้ว':''}</div>`;
+    b.onclick=()=>{
+      grid.querySelectorAll('.table-pick').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel'); $('#fTable').value=t.id; updateSummary();
+    };
+    grid.appendChild(b);
+  });
+  // ถ้าโต๊ะที่เลือกไว้ใช้ไม่ได้แล้ว ให้ล้าง
+  if($('#fTable').value){
+    const cur=grid.querySelector(`[data-id="${$('#fTable').value}"]`);
+    if(!cur || cur.disabled){ $('#fTable').value=''; }
+    else cur.classList.add('sel');
+  }
+  updateSummary();
+}
+
+/* ---------- summary ---------- */
+function updateSummary(){
+  const f=$('#bookForm');
+  $('#sName').textContent = f.name.value || '-';
+  $('#sDate').textContent = fmtDate($('#fDate').value);
+  $('#sTime').textContent = $('#fTime').value ? $('#fTime').value+' น.' : '-';
+  $('#sGuests').textContent = $('#fGuests').value ? $('#fGuests').value+' คน' : '-';
+  const t=TABLES.find(x=>x.id===$('#fTable').value);
+  $('#sTable').textContent = t ? `${t.label} (${t.zone})` : '-';
+}
+
+/* ---------- submit ---------- */
+$('#bookForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const f=e.target;
+  if(!$('#fTable').value){ toast('⚠️ กรุณาเลือกโต๊ะ'); return; }
+  // กันจองซ้ำ (เผื่อมีการเปิดหลายแท็บ)
+  if(bookedTables(f.date.value,f.time.value).has($('#fTable').value)){
+    toast('⚠️ โต๊ะนี้เพิ่งถูกจอง กรุณาเลือกใหม่'); renderTables(); return;
+  }
+  const rec={
+    id: Date.now(),
+    name:f.name.value.trim(), phone:f.phone.value.trim(), email:f.email.value.trim(),
+    date:f.date.value, time:f.time.value, guests:f.guests.value,
+    table:$('#fTable').value, note:f.note.value.trim(),
+    createdAt:new Date().toISOString()
+  };
+  const data=load(); data.push(rec); save(data);
+  if(sheetOn()) apiPost({action:'add', booking:rec}).catch(()=>toast('⚠️ บันทึกออนไลน์ไม่สำเร็จ (เก็บในเครื่องแล้ว)'));
+  const t=TABLES.find(x=>x.id===rec.table);
+  toast(`✅ จอง ${t.label} วันที่ ${fmtDate(f.date.value)} ${f.time.value} น. สำเร็จ`);
+  f.reset(); init();
+});
+
+['#fDate','#fTime','#fGuests'].forEach(s=>$(s).addEventListener('change',renderTables));
+$('#bookForm').name && null;
+document.addEventListener('input',e=>{ if(e.target.name==='name') updateSummary(); });
+
+/* ---------- tabs ---------- */
+const TABS = { book:['#tabBook','#viewBook'], mine:['#tabMine','#viewMine'], admin:['#tabAdmin','#viewAdmin'] };
+const ON  = 'px-4 py-2 rounded-xl bg-brew hover:bg-amber-500 text-white text-sm font-medium shadow-lg transition';
+const OFF = 'px-4 py-2 rounded-xl bg-panel border border-line hover:border-brew text-slate-300 text-sm font-medium transition';
+$('#tabBook').onclick=()=>switchTab('book');
+$('#tabMine').onclick=()=>switchTab('mine');
+$('#tabAdmin').onclick=()=>switchTab('admin');
+function switchTab(v){
+  Object.keys(TABS).forEach(k=>{
+    const [tab,view]=TABS[k], active=k===v;
+    $(view).classList.toggle('hidden',!active);
+    $(tab).className = active?ON:OFF;
+  });
+  if(v==='admin'){ renderAdmin(); syncFromSheet(); }
+  if(v==='mine'){ syncFromSheet(); }
+}
+
+/* ---------- my bookings (ลูกค้าดู/ยกเลิกเอง) ---------- */
+const digits = s => String(s||'').replace(/\D/g,'');
+$('#mineForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const phone=digits(e.target.phone.value);
+  let data=load();
+  if(sheetOn()){
+    try{ const res=await apiPost({action:'mine', phone}); if(res&&res.ok) data=res.data; }
+    catch(_){ /* ใช้ cache ในเครื่องแทน */ }
+  }
+  const today=new Date().toISOString().slice(0,10);
+  const mine=data.filter(b=>digits(b.phone)===phone)
+                 .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const box=$('#mineResults'); $('#mineEmpty').classList.toggle('hidden', mine.length>0);
+  box.innerHTML=mine.map(b=>{
+    const t=TABLES.find(x=>x.id===b.table), past=b.date<today;
+    return `<div class="rounded-xl bg-panel border border-line p-4 flex items-center justify-between gap-3 ${past?'opacity-50':''}">
+      <div>
+        <div class="text-white font-medium">${esc(b.name)} · ${t?t.label:b.table}</div>
+        <div class="text-xs text-slate-400 mt-0.5">${fmtDate(b.date)} เวลา ${b.time} น. · ${b.guests} คน</div>
+      </div>
+      ${past?'<span class="text-xs text-slate-500">ผ่านไปแล้ว</span>'
+            :`<button onclick="cancelMine(${b.id},'${phone}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 text-xs transition shrink-0">ยกเลิก</button>`}
+    </div>`;
+  }).join('');
+});
+window.cancelMine=(id,phone)=>{
+  if(!confirm('ยืนยันยกเลิกการจองนี้?')) return;
+  save(load().filter(b=>b.id!==id));
+  if(sheetOn()) apiPost({action:'delete', id}).catch(()=>{});
+  toast('🗑️ ยกเลิกการจองแล้ว');
+  $('#mineForm').requestSubmit();
+};
+
+/* ---------- QR code ---------- */
+function genQR(){
+  const url=$('#qrUrl').value.trim(); if(!url || typeof QRCode==='undefined') return;
+  $('#qrBox').innerHTML='';
+  new QRCode($('#qrBox'), { text:url, width:200, height:200, correctLevel:QRCode.CorrectLevel.M });
+}
+$('#qrGen').onclick=genQR;
+$('#qrDownload').onclick=()=>{
+  const c=$('#qrBox').querySelector('canvas'); if(!c){ toast('กรุณากดสร้าง QR ก่อน'); return; }
+  const a=document.createElement('a');
+  a.href=c.toDataURL('image/png'); a.download='brewhaus-booking-qr.png'; a.click();
+};
+
+/* ---------- admin ---------- */
+function renderAdmin(){
+  const q=($('#adminSearch').value||'').toLowerCase();
+  let data=load().sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
+  // KPI
+  const today=new Date().toISOString().slice(0,10);
+  const kpis=[
+    {l:'การจองทั้งหมด', v:data.length},
+    {l:'วันนี้', v:data.filter(b=>b.date===today).length},
+    {l:'แขกรวม (คน)', v:data.reduce((s,b)=>s+(+b.guests||0),0)},
+    {l:'โต๊ะที่ใช้', v:new Set(data.map(b=>b.table)).size + '/' + TABLES.length},
+  ];
+  $('#adminKpis').innerHTML=kpis.map(k=>`
+    <div class="glass rounded-2xl p-4">
+      <div class="text-2xl font-semibold text-white">${k.v}</div>
+      <div class="text-xs text-slate-400 mt-1">${k.l}</div>
+    </div>`).join('');
+
+  if(q) data=data.filter(b=>(b.name+b.phone+b.table+(b.note||'')).toLowerCase().includes(q));
+  const tb=$('#adminRows');
+  $('#adminEmpty').classList.toggle('hidden', data.length>0);
+  tb.innerHTML=data.map(b=>{
+    const t=TABLES.find(x=>x.id===b.table);
+    const past=(b.date<today);
+    return `<tr class="border-b border-line/60 ${past?'opacity-50':''}">
+      <td class="px-3 py-2.5">${fmtDate(b.date)}</td>
+      <td class="px-3 py-2.5">${b.time} น.</td>
+      <td class="px-3 py-2.5 text-white">${esc(b.name)}</td>
+      <td class="px-3 py-2.5">${esc(b.phone)}</td>
+      <td class="px-3 py-2.5 text-center">${b.guests}</td>
+      <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-md bg-brew/15 text-brew text-xs">${t?t.label:b.table}</span></td>
+      <td class="px-3 py-2.5 text-slate-400 max-w-[180px] truncate" title="${esc(b.note||'')}">${esc(b.note||'-')}</td>
+      <td class="px-3 py-2.5 text-right">
+        <button onclick="delBooking(${b.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 text-xs transition">ยกเลิก</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+window.delBooking=id=>{
+  if(!confirm('ยืนยันยกเลิกการจองนี้?')) return;
+  save(load().filter(b=>b.id!==id)); renderAdmin(); toast('🗑️ ยกเลิกการจองแล้ว');
+  if(sheetOn()) apiPost({action:'delete', id}).catch(()=>{});
+};
+$('#adminSearch').addEventListener('input',renderAdmin);
+$('#exportBtn').onclick=()=>{
+  const data=load(); if(!data.length){ toast('ไม่มีข้อมูลให้ส่งออก'); return; }
+  const head=['วันที่','เวลา','ผู้จอง','เบอร์','จำนวนคน','โต๊ะ','หมายเหตุ'];
+  const rows=data.map(b=>[b.date,b.time,b.name,b.phone,b.guests,b.table,(b.note||'').replace(/\n/g,' ')]);
+  const csv='﻿'+[head,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='brewhaus-bookings.csv'; a.click();
+};
+
+// QR เริ่มต้น = ที่อยู่หน้านี้ (แก้เป็น URL จริงได้ในช่อง)
+$('#qrUrl').value = location.href.split('#')[0];
+genQR();
+
+init();
+syncFromSheet();
+</script>
+</body>
+</html>

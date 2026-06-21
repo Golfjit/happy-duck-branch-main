@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · ข้อมูลการสมัครเรียน ม.อุบลราชธานี</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { kanit:['Kanit','sans-serif'] },
+    colors: { ink:'#0b1020', panel:'#141a2e', line:'#232b45' }
+  }}}
+</script>
+<style>
+  body { font-family:'Kanit',sans-serif; background:#0b1020; }
+  .mesh { background:
+      radial-gradient(60rem 40rem at 10% -10%, rgba(99,102,241,.25), transparent 60%),
+      radial-gradient(50rem 40rem at 100% 0%, rgba(236,72,153,.22), transparent 55%),
+      radial-gradient(50rem 50rem at 50% 120%, rgba(34,211,238,.18), transparent 55%); }
+  .glass { background: rgba(20,26,46,.7); backdrop-filter: blur(14px); border:1px solid rgba(255,255,255,.07); }
+  .glow:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px -12px rgba(99,102,241,.45); transform: translateY(-4px); }
+  .card-anim { transition: all .3s ease; }
+  .fade { animation: fade .6s ease both; }
+  @keyframes fade { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+  ::-webkit-scrollbar{height:8px;width:8px}
+  ::-webkit-scrollbar-thumb{background:#384269;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+  select,input{ color-scheme: dark; }
+  .spin{ width:46px;height:46px;border:4px solid rgba(255,255,255,.15);border-top-color:#818cf8;border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body class="mesh min-h-screen text-slate-200">
+
+<!-- Loader -->
+<div id="loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-ink">
+  <div class="spin"></div>
+  <p class="text-slate-300">กำลังดึงข้อมูลแบบ Real-time...</p>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+  <!-- Header -->
+  <header class="glass rounded-2xl p-5 sm:p-6 mb-6 fade">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 grid place-items-center text-2xl shadow-lg">🎓</div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-semibold text-white leading-tight">ข้อมูลการสมัครเรียน <span class="text-indigo-300">มหาวิทยาลัยอุบลราชธานี</span></h1>
+          <p class="text-slate-400 text-xs sm:text-sm">ดึงข้อมูลสด 100% จาก Google Sheets · อัปเดตล่าสุด <span id="updTime">-</span></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> LIVE
+        </span>
+        <button id="refreshBtn" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-medium shadow-lg transition">↻ รีเฟรช</button>
+      </div>
+    </div>
+    <!-- Filters -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">
+      <div><label class="text-[11px] text-slate-400 ml-1">ปีการศึกษา</label>
+        <select id="fYear" class="w-full mt-1 px-3 py-2 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-indigo-400 outline-none"></select></div>
+      <div><label class="text-[11px] text-slate-400 ml-1">ประเภท</label>
+        <select id="fType" class="w-full mt-1 px-3 py-2 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-indigo-400 outline-none"></select></div>
+      <div><label class="text-[11px] text-slate-400 ml-1">คณะ</label>
+        <select id="fFac" class="w-full mt-1 px-3 py-2 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-indigo-400 outline-none"></select></div>
+      <div><label class="text-[11px] text-slate-400 ml-1">ค้นหาในตาราง</label>
+        <input id="fSearch" placeholder="พิมพ์ชื่อคณะ..." class="w-full mt-1 px-3 py-2 rounded-lg bg-panel border border-line text-sm focus:ring-2 focus:ring-indigo-400 outline-none"></div>
+    </div>
+  </header>
+
+  <!-- KPI -->
+  <section id="kpis" class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6"></section>
+
+  <!-- Charts -->
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-5 mb-5">
+    <div class="glass rounded-2xl p-5 xl:col-span-2 card-anim glow fade">
+      <h2 class="font-medium text-white mb-1">ผู้ผ่าน vs ไม่ผ่าน รายคณะ</h2>
+      <p class="text-xs text-slate-400 mb-3">Stacked bar · เทียบผลการคัดเลือกแต่ละคณะ</p>
+      <div class="h-80"><canvas id="cFaculty"></canvas></div>
+    </div>
+    <div class="glass rounded-2xl p-5 card-anim glow fade">
+      <h2 class="font-medium text-white mb-1">สัดส่วนประเภทการสมัคร</h2>
+      <p class="text-xs text-slate-400 mb-3">Admission · Quota (ตามยอดผู้สมัคร)</p>
+      <div class="h-80 grid place-items-center"><canvas id="cType"></canvas></div>
+    </div>
+  </section>
+
+  <section class="grid grid-cols-1 xl:grid-cols-2 gap-5 mb-6">
+    <div class="glass rounded-2xl p-5 card-anim glow fade">
+      <h2 class="font-medium text-white mb-1">แนวโน้มรายปีการศึกษา</h2>
+      <p class="text-xs text-slate-400 mb-3">ยอดผู้สมัคร & ผู้ผ่าน ในแต่ละปี</p>
+      <div class="h-72"><canvas id="cTrend"></canvas></div>
+    </div>
+    <div class="glass rounded-2xl p-5 card-anim glow fade">
+      <h2 class="font-medium text-white mb-1">อัตราการผ่านรายคณะ (%)</h2>
+      <p class="text-xs text-slate-400 mb-3">เรียงจากมากไปน้อย</p>
+      <div class="h-72"><canvas id="cRate"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Table -->
+  <section class="glass rounded-2xl p-5 mb-10 fade">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-medium text-white">ตารางรายละเอียด</h2>
+      <span id="rowCount" class="text-xs text-slate-400"></span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-slate-400 border-b border-line">
+            <th class="px-3 py-2.5 font-medium">ปี</th>
+            <th class="px-3 py-2.5 font-medium">คณะ</th>
+            <th class="px-3 py-2.5 font-medium">ประเภท</th>
+            <th class="px-3 py-2.5 font-medium text-right">ผู้สมัคร</th>
+            <th class="px-3 py-2.5 font-medium text-right">ผ่าน</th>
+            <th class="px-3 py-2.5 font-medium text-right">ไม่ผ่าน</th>
+            <th class="px-3 py-2.5 font-medium text-right">%ผ่าน</th>
+          </tr>
+        </thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="text-center text-slate-500 text-xs pb-8">
+    ข้อมูลเรียลไทม์จาก Google Sheets · สร้างด้วย Tailwind CSS &amp; Chart.js
+  </footer>
+</div>
+
+<script>
+const CSV_URL = "https://docs.google.com/spreadsheets/d/10cmOBH3DiNOFne_x3azd2unqdeKiT_TZ/export?format=csv&gid=247492148";
+const C = { apply:'#818cf8', pass:'#34d399', fail:'#fb7185',
+  pie:['#818cf8','#22d3ee','#f472b6','#fbbf24','#34d399','#a78bfa','#fb7185','#2dd4bf','#fb923c','#60a5fa'] };
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.borderColor = 'rgba(255,255,255,.06)';
+Chart.defaults.font.family = 'Kanit';
+let RAW = [], charts = {};
+
+function parseCSV(t){
+  const rows=[]; let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){ if(c==='"'&&t[i+1]==='"'){f+='"';i++;} else if(c==='"'){q=false;} else f+=c; }
+    else { if(c==='"')q=true; else if(c===','){row.push(f);f='';} else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';} else if(c!=='\r')f+=c; }
+  }
+  if(f.length||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+
+async function load(){
+  const res = await fetch(CSV_URL + "&_t=" + Date.now());
+  const text = await res.text();
+  const rows = parseCSV(text).filter(r=>r.length>=7 && r[0].trim()!=='');
+  rows.shift();
+  RAW = rows.map(r=>({year:r[0].trim(),faculty:r[1].trim(),type:r[2].trim(),
+    apply:+r[3]||0, pass:+r[4]||0, rate:parseFloat(r[5])||0, fail:+r[6]||0})).filter(d=>d.faculty);
+  document.getElementById('updTime').textContent = new Date().toLocaleString('th-TH');
+  buildFilters(); render();
+  document.getElementById('loader').style.display='none';
+}
+
+const uniq = k => [...new Set(RAW.map(d=>d[k]))];
+function buildFilters(){
+  const fill=(id,items,all)=>{const el=document.getElementById(id),cur=el.value;
+    el.innerHTML=`<option value="ALL">${all}</option>`+items.map(v=>`<option>${v}</option>`).join('');
+    if([...el.options].some(o=>o.value===cur))el.value=cur;};
+  fill('fYear',uniq('year').sort(),'ทุกปี');
+  fill('fType',uniq('type').sort(),'ทุกประเภท');
+  fill('fFac',uniq('faculty').sort(),'ทุกคณะ');
+}
+function filtered(){
+  const y=fYear.value,t=fType.value,f=fFac.value;
+  return RAW.filter(d=>(y==='ALL'||d.year===y)&&(t==='ALL'||d.type===t)&&(f==='ALL'||d.faculty===f));
+}
+const fmt=n=>n.toLocaleString('th-TH');
+
+function render(){
+  const d=filtered();
+  renderKPI(d); chartFaculty(d); chartType(d); chartTrend(d); chartRate(d); renderTable(d);
+}
+
+function animate(el,to,suffix=''){
+  // ใส่ค่าจริงทันที (กัน KPI ค้างที่ 0 หาก requestAnimationFrame ถูก throttle)
+  el.textContent = to.toLocaleString('th-TH')+suffix;
+  const dur=900,start=performance.now();
+  const step=t=>{const p=Math.min((t-start)/dur,1);const v=Math.floor(to*(1-Math.pow(1-p,3)));
+    el.textContent=v.toLocaleString('th-TH')+suffix; if(p<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+function renderKPI(d){
+  const apply=d.reduce((s,x)=>s+x.apply,0), pass=d.reduce((s,x)=>s+x.pass,0),
+        fail=d.reduce((s,x)=>s+x.fail,0), rate=apply?(pass/apply*100):0;
+  const cards=[
+    {l:'ยอดผู้สมัครรวม',v:apply,s:'',i:'📝',g:'from-indigo-500/20 to-indigo-500/5',b:'text-indigo-300'},
+    {l:'ผ่านการคัดเลือก',v:pass,s:'',i:'✅',g:'from-emerald-500/20 to-emerald-500/5',b:'text-emerald-300'},
+    {l:'ไม่ผ่านการคัดเลือก',v:fail,s:'',i:'❌',g:'from-rose-500/20 to-rose-500/5',b:'text-rose-300'},
+    {l:'อัตราการผ่านเฉลี่ย',v:+rate.toFixed(1),s:'%',i:'📊',g:'from-amber-500/20 to-amber-500/5',b:'text-amber-300'},
+  ];
+  document.getElementById('kpis').innerHTML=cards.map((c,i)=>`
+    <div class="glass card-anim glow rounded-2xl p-5 bg-gradient-to-br ${c.g} fade">
+      <div class="flex items-center justify-between"><span class="text-2xl">${c.i}</span></div>
+      <p class="text-3xl font-semibold mt-3 text-white" id="kpi${i}">0</p>
+      <p class="text-sm ${c.b} mt-1">${c.l}</p>
+    </div>`).join('');
+  cards.forEach((c,i)=>animate(document.getElementById('kpi'+i),c.v,c.s));
+}
+
+function up(id,cfg){ if(charts[id])charts[id].destroy(); charts[id]=new Chart(document.getElementById(id),cfg); }
+
+function chartFaculty(d){
+  const m={}; d.forEach(x=>{m[x.faculty]=m[x.faculty]||{pass:0,fail:0}; m[x.faculty].pass+=x.pass; m[x.faculty].fail+=x.fail;});
+  const labels=Object.keys(m);
+  up('cFaculty',{type:'bar',data:{labels,datasets:[
+    {label:'ผ่าน',data:labels.map(l=>m[l].pass),backgroundColor:C.pass,borderRadius:5,stack:'s'},
+    {label:'ไม่ผ่าน',data:labels.map(l=>m[l].fail),backgroundColor:C.fail,borderRadius:5,stack:'s'},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},
+    scales:{x:{stacked:true,ticks:{font:{size:10}}},y:{stacked:true,beginAtZero:true}}}});
+}
+function chartType(d){
+  const m={}; d.forEach(x=>m[x.type]=(m[x.type]||0)+x.apply);
+  const labels=Object.keys(m);
+  up('cType',{type:'doughnut',data:{labels,datasets:[{data:labels.map(l=>m[l]),
+    backgroundColor:C.pie,borderColor:'#0b1020',borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'64%',plugins:{legend:{position:'bottom'}}}});
+}
+function chartTrend(d){
+  const m={}; d.forEach(x=>{m[x.year]=m[x.year]||{apply:0,pass:0}; m[x.year].apply+=x.apply; m[x.year].pass+=x.pass;});
+  const labels=Object.keys(m).sort();
+  up('cTrend',{type:'line',data:{labels,datasets:[
+    {label:'ผู้สมัคร',data:labels.map(l=>m[l].apply),borderColor:C.apply,backgroundColor:'rgba(129,140,248,.15)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:C.apply},
+    {label:'ผู้ผ่าน',data:labels.map(l=>m[l].pass),borderColor:C.pass,backgroundColor:'rgba(52,211,153,.15)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:C.pass},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:true}}}});
+}
+function chartRate(d){
+  const m={}; d.forEach(x=>{m[x.faculty]=m[x.faculty]||{apply:0,pass:0}; m[x.faculty].apply+=x.apply; m[x.faculty].pass+=x.pass;});
+  let arr=Object.keys(m).map(l=>({l,r:m[l].apply?+(m[l].pass/m[l].apply*100).toFixed(1):0}));
+  arr.sort((a,b)=>b.r-a.r);
+  up('cRate',{type:'bar',data:{labels:arr.map(a=>a.l),datasets:[{label:'% ผ่าน',data:arr.map(a=>a.r),
+    backgroundColor:arr.map((_,i)=>C.pie[i%C.pie.length]),borderRadius:5}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>c.parsed.x+'%'}}},scales:{x:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}},y:{ticks:{font:{size:10}}}}}});
+}
+
+function renderTable(d){
+  const kw=(fSearch.value||'').trim().toLowerCase();
+  let rows=[...d].sort((a,b)=>a.year.localeCompare(b.year)||a.faculty.localeCompare(b.faculty));
+  if(kw)rows=rows.filter(r=>r.faculty.toLowerCase().includes(kw));
+  document.getElementById('rowCount').textContent=rows.length+' รายการ';
+  document.getElementById('tBody').innerHTML=rows.map(r=>`
+    <tr class="border-b border-line/60 hover:bg-white/5 transition">
+      <td class="px-3 py-2.5">${r.year}</td>
+      <td class="px-3 py-2.5 text-white">${r.faculty}</td>
+      <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs ${r.type==='Quota'?'bg-cyan-500/15 text-cyan-300':'bg-indigo-500/15 text-indigo-300'}">${r.type}</span></td>
+      <td class="px-3 py-2.5 text-right">${fmt(r.apply)}</td>
+      <td class="px-3 py-2.5 text-right text-emerald-300">${fmt(r.pass)}</td>
+      <td class="px-3 py-2.5 text-right text-rose-300">${fmt(r.fail)}</td>
+      <td class="px-3 py-2.5 text-right font-medium text-white">${r.rate.toFixed(1)}%</td>
+    </tr>`).join('') || `<tr><td colspan="7" class="text-center py-6 text-slate-500">ไม่พบข้อมูล</td></tr>`;
+}
+
+['fYear','fType','fFac'].forEach(id=>document.getElementById(id).addEventListener('change',render));
+document.getElementById('fSearch').addEventListener('input',()=>renderTable(filtered()));
+document.getElementById('refreshBtn').addEventListener('click',()=>{document.getElementById('loader').style.display='flex';load();});
+
+load().catch(e=>{
+  document.getElementById('loader').innerHTML=`<div class="text-center px-6">
+    <p class="text-xl mb-2 text-rose-300">⚠️ โหลดข้อมูลไม่สำเร็จ</p>
+    <p class="text-slate-400 text-sm">${e.message}</p>
+    <p class="text-slate-500 text-xs mt-3">หากเปิดแบบ file:// บางเบราว์เซอร์บล็อก CORS — ลองเปิดผ่านเซิร์ฟเวอร์</p>
+    <button onclick="location.reload()" class="mt-4 px-5 py-2 bg-indigo-500 rounded-xl text-white">ลองอีกครั้ง</button></div>`;
+});
+</script>
+</body>
+</html>
